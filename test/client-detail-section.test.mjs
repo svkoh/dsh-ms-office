@@ -12,7 +12,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { ROOT } from './helpers/paths.mjs';
 
-const PLUGIN_ID = 'dsh-ms-office';
+const PKG_NAME = '@nanoai-dev/dsh-ms-office';
+const LEGACY_ID = 'dsh-ms-office';
 
 /** 在假的浏览器环境里跑 lib/client.js，拿回它交给模块加载器的那份声明。 */
 function loadDeclaration() {
@@ -42,7 +43,7 @@ const element = (type, props) => ({ type, props });
 /** 装好组件，返回它注册到槽位里的那一份。 */
 function mountSection() {
   const declaration = loadDeclaration();
-  assert.equal(declaration.id, PLUGIN_ID);
+  assert.equal(declaration.id, PKG_NAME);
   const exports = declaration.factory((name) => {
     if (name === 'react') return react;
     if (name === 'react/jsx-runtime') return { jsx: element, jsxs: element, Fragment: 'fragment' };
@@ -67,7 +68,7 @@ function mountSection() {
   exports.apply(ctx);
   assert.equal(registered.length, 1, '应当只注册一个详情页区块');
   assert.equal(registered[0].spec.name, 'plugins.detail.section');
-  assert.equal(registered[0].spec.id, `sidecar-settings.${PLUGIN_ID}`);
+  assert.equal(registered[0].spec.id, `sidecar-settings.${PKG_NAME}`);
   return registered[0].component;
 }
 
@@ -76,22 +77,25 @@ describe('详情页区块只在自己的页面上出现', () => {
   const render = (subject) => Section({ subject });
 
   test('已安装的包页面：包名是本插件就渲染', () => {
-    const tree = render({ kind: 'bundle', pkg: { name: PLUGIN_ID } });
+    const tree = render({ kind: 'bundle', pkg: { name: PKG_NAME } });
     assert.ok(tree, '包页面什么都不渲染 —— 设置区会整块消失');
     assert.equal(tree.type, 'section');
-    assert.equal(tree.props['data-sidecar-settings'], PLUGIN_ID);
+    assert.equal(tree.props['data-sidecar-settings'], PKG_NAME);
+    assert.ok(render({ kind: 'bundle', pkg: { name: LEGACY_ID } }), '旧的不带 scope 的包名也要认');
   });
 
   test('官方条目页面：id 是本插件就渲染', () => {
-    const tree = render({ kind: 'item', id: PLUGIN_ID });
-    assert.ok(tree);
-    assert.equal(tree.props['data-sidecar-settings'], PLUGIN_ID);
+    for (const id of [PKG_NAME, LEGACY_ID]) {
+      const tree = render({ kind: 'item', id });
+      assert.ok(tree);
+      assert.equal(tree.props['data-sidecar-settings'], PKG_NAME);
+    }
   });
 
   test('别人的包、别人的条目、行页面都不渲染', () => {
     assert.equal(render({ kind: 'bundle', pkg: { name: 'dsh-better-sidebar' } }), null);
     assert.equal(render({ kind: 'item', id: 'agent-loop' }), null);
-    assert.equal(render({ kind: 'row', pkg: { name: PLUGIN_ID }, row: { rowId: 'dsh-ms-office' } }), null);
+    assert.equal(render({ kind: 'row', pkg: { name: PKG_NAME }, row: { rowId: LEGACY_ID } }), null);
     assert.equal(render(undefined), null);
     assert.equal(render({ kind: 'bundle' }), null);
   });

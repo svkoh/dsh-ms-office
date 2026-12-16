@@ -212,9 +212,13 @@ describe('宿主侧入口', () => {
     assert.ok(src.includes('server/server.js'), '侧车入口不对');
   });
 
-  test('lib/client.js 的 id 与包名一致', () => {
+  test('lib/client.js 注册的模块 id 与包名一致', () => {
+    // 客户端模块加载器按包名找注册项，id 写成不带 scope 的名字会直接加载失败
     const src = fs.readFileSync(path.join(ROOT, 'lib/client.js'), 'utf8');
-    assert.ok(src.includes(PLUGIN_ID), 'client id 不是包名');
+    assert.match(src, /__ModuleLoader__\.load\(\{\s*id:\s*["']@nanoai-dev\/dsh-ms-office["']/,
+      'client 注册 id 必须等于包名');
+    assert.match(src, /pluginName:\s*["']@nanoai-dev\/dsh-ms-office["']/,
+      '详情页匹配的包名必须是带 scope 的包名');
   });
 });
 
