@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.5 — 2026-12-16
+
+- Fix the web client after the package rename: register the module as `@nanoai-dev/dsh-ms-office` and match the scoped bundle name on the plugin detail page, so the client no longer fails with "loaded without registering ... via ModuleLoader.load".
+- Route requests for open Word / Excel / PowerPoint documents (including blank or unsaved documents) ahead of the built-in `office` skill and file-level tools, and make the bundled Word base style system the default for blank or unstyled documents when the user asks for polished, refined, enterprise-grade or solemn styling.
+- Default Word styling to a monochrome black/gray palette; explicitly set built-in heading styles to black so they do not inherit the Office theme blue, and avoid green/blue/brown accent colors unless the user asks for color.
+
 ## 0.3.4 — 2026-11-10
 
 - Prefer the Office add-in skill on Windows with Microsoft Office desktop; ask the user before switching to a file-level tool.
