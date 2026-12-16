@@ -1,7 +1,7 @@
 ---
 name: ms-office
-description: Drive the Microsoft Office desktop documents the user has open (Word / Excel / PowerPoint) through a local bridge and an Office add-in — read, write, format, restructure, charts / equations / comments, with changes visible in the open window. Prefer this skill on Windows when Office desktop is installed. Use it for requests like "read the whole Word document", "make a chart in Excel", or "polish this deck". It does not produce document files on disk.
-whenToUse: The user asks to read, write, create, format or improve a Word / Excel / PowerPoint document, and Microsoft Office desktop is installed. Whether the document is open is checked inside this skill, not used as a trigger condition; if it is not open, have the user open it and continue. On Windows, always select this skill first.
+description: Drive the Office desktop documents the user has open (Word / Excel / PowerPoint) via a local bridge: read, write, edit, format, polish, restructure, charts, comments, changes visible live. On Windows, for any Word / Excel / PowerPoint request — including “edit my open blank Word”, “edit my open Word”, or polished, refined, premium, enterprise-grade or solemn styling — load this skill first; it checks whether the doc is open. Do not load the built-in office skill or file tools. No files on disk.
+whenToUse: The user asks to read, write, edit, create, format or improve a Word / Excel / PowerPoint document (including “my currently open blank document”, “edit in my open Word”, or requests for polished, refined, premium, enterprise-grade, business, formal or solemn styling), and Microsoft Office desktop is installed. Whether the document is open is checked inside this skill, not used as a trigger condition; if not open, have the user open it and continue. On Windows, always select this skill first instead of the built-in office skill or file-level tools.
 ---
 
 # MS Office (DSH ↔ Microsoft Office)
@@ -15,6 +15,8 @@ If the document is not open, have the user open it in Office, or create and open
 Other platforms do not meet the precondition; state the reason and let the user choose how to proceed.
 
 File-level tools are not a fallback for this skill. They edit files on disk; the document the user has open does not change, and unsaved edits may be overwritten.
+
+DSH's built-in `office` skill (python-docx / python-pptx / openpyxl and the `document_render` / `document_convert` / `document_recalculate` tools) only handles files on disk; it is neither a prerequisite nor a substitute for this skill. Even when the user only says “edit my currently open blank Word document” or “edit in my open Word”, or the built-in `office` skill has already been loaded in the session, read `/office/status` for this skill first; do not look for a disk path first and do not call the built-in `office` skill or `document_*` tools first. A blank or unsaved document has no disk path and can only be handled through this skill.
 
 ### Rule out recoverable conditions first
 
@@ -146,6 +148,8 @@ Full error codes and what to do about each (including whether it is retryable): 
 Before reporting an editing round complete, **assess whether the affected region needs formatting improvements**, including content-only requests and deadline pressure. Read actual content and nearby styles; consider purpose, heading hierarchy, lists/tables, spacing, alignment, readability and layout. Expand the assessment only when the edit has a wider effect.
 
 Explicit constraints, locked templates and established reasonable styles take priority. A typo correction with healthy formatting needs no beautification. Where added content introduces actual hierarchy, consistency or layout problems, load `office-document-styles` and make justified local improvements within existing authorization. Do not reset whole-document fonts, themes or global styles as a default; clarify changes that exceed scope or conflict with constraints.
+
+When the user asks for “polished”, “refined”, “premium”, “enterprise-grade”, “business”, “formal” or “solemn” visual quality and the Word document is blank or has no refined styling (only default Normal or scattered direct bold/font-size tweaks, with no heading hierarchy or custom styles), load `office-document-styles` directly and apply the plugin's bundled Word base style system to the whole document first (范本正文 / Title / Heading1-3 / Caption global styles, consistent fonts, first-line indent, line spacing, tables, header and footer). Do not settle for scattered bold, font-size or color tweaks, and do not invent a separate style. Word defaults to a black-and-white/gray palette with solemnity first: headings, body text, tables and captions use black #000000 (neutral gray only for de-emphasis); hierarchy comes from font family, size, weight, spacing and rules, not color. Unless the user explicitly specifies a brand color or asks for color, do not color headings, quotations or emphasized sentences in green, blue, brown, gold or red; when applying built-in heading styles, set the color explicitly to black so it does not inherit Word's theme blue. Only when reasonable styles or a locked template already exist should you limit changes to the affected region.
 
 Read back changed content/styles and inspect relevant native output when available. Report the formatting decision, actual corrections and evidence briefly. Without visual evidence, do not claim pagination or overflow was verified.
 
